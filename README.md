@@ -23,6 +23,40 @@ As an example, with the default data from `config/default.json.dist`, the comman
 ./scripts/migrate-v3.sh mongodb://localhost:27017 open_poll
 ```
 
+## Scheduled polls
+
+A self-hosted instance can post polls on a schedule. They're built the same way as polls from the `/poll` command, so voting, closing and deleting work the same.  
+Add a `scheduled_polls` list to your `config/default.json`. This example posts a poll for the week's dev-daily every Monday at 08:00 Amsterdam time:
+```
+"scheduled_polls": [
+  {
+    "name": "dev-daily",
+    "cron": "0 8 * * 1",
+    "timezone": "Europe/Amsterdam",
+    "channel": "C0XXXXXXX",
+    "owner_user_id": "U0XXXXXXX",
+    "question": "Dev-daily options:",
+    "days": ["mon", "tue", "wed", "thu", "fri"],
+    "option_format": "{weekday} {date}"
+  }
+]
+```
+- `name`: label used in logs and in `SCHEDULED_POLLS_RUN_NOW`
+- `cron`: when to post, e.g. `0 8 * * 1` for 08:00 every Monday
+- `timezone`: time zone for `cron` (default `UTC`)
+- `channel`: the channel **ID** (shown at the bottom of the channel details), not its name
+- `owner_user_id`: Slack member ID of the poll owner. Only the owner can close, delete or reveal the poll
+- `question`: the poll question
+- `days`: days of the current week to list as options, `mon` to `sun`
+- `option_format`: text of each day option. `{weekday}` becomes e.g. "Monday", `{date}` e.g. "21 Dec"
+- `options` (optional): a fixed list of options, used instead of `days`
+- `team_id` (optional): required only when several workspaces have installed the app
+- `locale` (optional): language for day and month names (default `en-GB`)
+- `anonymous`, `hidden`, `limit` (optional): same as the `/poll` flags, e.g. `"anonymous": true`, `"limit": 2`
+
+To post a scheduled poll right away for testing, start the app with `SCHEDULED_POLLS_RUN_NOW=dev-daily node index.js`, or with `SCHEDULED_POLLS_RUN_NOW=all` to post all of them.  
+Polls are posted only while the app is running.
+
 ## License
 
 The code is under GNU GPL license. So, you are free to modify the code and redistribute it under same license.  

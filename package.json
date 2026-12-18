@@ -4,7 +4,9 @@
   "description": "Open source poll slack app",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "repository": {
     "type": "git",
@@ -32,6 +34,12 @@
     "express": "^4.17.1",
     "helmet": "^3.23.3",
     "mongodb": "^4.4.0",
+    "node-cron": "3",
     "request": "^2.88.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9",
+    "eslint": "^9",
+    "globals": "^17.15.0"
   }
 }

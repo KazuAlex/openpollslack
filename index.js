@@ -557,13 +557,15 @@ const modalBlockInput = {
 
 (async () => {
   console.log('Start database migration.');
-  await migrations.init();
-  await migrations.migrate();
+  await migrations?.init();
+  await migrations?.migrate();
   console.log('End database migration.')
 
   await app.start(process.env.PORT || port);
 
   console.log('Bolt app is running!');
+
+  require('./utils/scheduled-polls').startScheduledPolls({ app, orgCol, config, createPollView, createCmdFromInfos });
 })();
 
 app.action('btn_add_choice', async ({ action, ack, body, client, context }) => {
@@ -620,8 +622,8 @@ app.action('btn_my_votes', async ({ ack, body, client, context }) => {
   await ack();
 
   if (
-    !body.hasOwnProperty('user')
-    || !body.user.hasOwnProperty('id')
+    !Object.hasOwn(body, 'user')
+    || !Object.hasOwn(body.user, 'id')
   ) {
     return;
   }
@@ -633,12 +635,12 @@ app.action('btn_my_votes', async ({ ack, body, client, context }) => {
   for (const block of blocks) {
     if (
       'section' !== block.type
-      || !block.hasOwnProperty('accessory')
-      || !block.accessory.hasOwnProperty('action_id')
+      || !Object.hasOwn(block, 'accessory')
+      || !Object.hasOwn(block.accessory, 'action_id')
       || 'btn_vote' !== block.accessory.action_id
-      || !block.accessory.hasOwnProperty('value')
-      || !block.hasOwnProperty('text')
-      || !block.text.hasOwnProperty('text')
+      || !Object.hasOwn(block.accessory, 'value')
+      || !Object.hasOwn(block, 'text')
+      || !Object.hasOwn(block.text, 'text')
     ) {
       continue;
     }
@@ -797,7 +799,7 @@ app.action('btn_vote', async ({ action, ack, body, context }) => {
 
   let value = JSON.parse(action.value);
 
-  if (!mutexes.hasOwnProperty(`${message.team}/${channel}/${message.ts}`)) {
+  if (!Object.hasOwn(mutexes, `${message.team}/${channel}/${message.ts}`)) {
     mutexes[`${message.team}/${channel}/${message.ts}`] = new Mutex();
   }
 
@@ -845,8 +847,8 @@ app.action('btn_vote', async ({ action, ack, body, context }) => {
         poll = {};
         for (const b of blocks) {
           if (
-            b.hasOwnProperty('accessory')
-            && b.accessory.hasOwnProperty('value')
+            Object.hasOwn(b, 'accessory')
+            && Object.hasOwn(b.accessory, 'value')
           ) {
             const val = JSON.parse(b.accessory.value);
             poll[val.id] = val.voters ? val.voters : [];
@@ -873,12 +875,6 @@ app.action('btn_vote', async ({ action, ack, body, context }) => {
           ts: message.ts,
         },
       )
-
-      button_id = 3 + (value.id * 2);
-      context_id = 3 + (value.id * 2) + 1;
-      let blockBtn = blocks[button_id];
-      let block = blocks[context_id];
-      let voters = value.voters ? value.voters : [];
 
       let removeVote = false;
       if (poll[value.id].includes(user_id)) {
@@ -918,13 +914,13 @@ app.action('btn_vote', async ({ action, ack, body, context }) => {
       }
 
       for (const i in blocks) {
-        b = blocks[i];
+        const b = blocks[i];
         if (
-          b.hasOwnProperty('accessory')
-          && b.accessory.hasOwnProperty('value')
+          Object.hasOwn(b, 'accessory')
+          && Object.hasOwn(b.accessory, 'value')
         ) {
           let val = JSON.parse(b.accessory.value);
-          if (!val.hasOwnProperty('voters')) {
+          if (!Object.hasOwn(val, 'voters')) {
             val.voters = [];
           }
 
@@ -953,7 +949,7 @@ app.action('btn_vote', async ({ action, ack, body, context }) => {
 
           blocks[i].accessory.value = JSON.stringify(val);
           const nextI = ''+(parseInt(i)+1);
-          if (blocks[nextI].hasOwnProperty('elements')) {
+          if (Object.hasOwn(blocks[nextI], 'elements')) {
             blocks[nextI].elements[0].text = newVoters;
           }
         }
@@ -1513,7 +1509,7 @@ function createPollView(question, options, isAnonymous, isLimited, limit, isHidd
 
   for (let i in options) {
     let option = options[i];
-    btn_value = JSON.parse(JSON.stringify(button_value));
+    const btn_value = JSON.parse(JSON.stringify(button_value));
     btn_value.id = i;
     let block = {
       type: 'section',
@@ -1665,8 +1661,8 @@ async function supportAction(body, client, context) {
 
 async function myVotes(body, client, context) {
   if (
-    !body.hasOwnProperty('user')
-    || !body.user.hasOwnProperty('id')
+    !Object.hasOwn(body, 'user')
+    || !Object.hasOwn(body.user, 'id')
   ) {
     return;
   }
@@ -1678,12 +1674,12 @@ async function myVotes(body, client, context) {
   for (const block of blocks) {
     if (
       'section' !== block.type
-      || !block.hasOwnProperty('accessory')
-      || !block.accessory.hasOwnProperty('action_id')
+      || !Object.hasOwn(block, 'accessory')
+      || !Object.hasOwn(block.accessory, 'action_id')
       || 'btn_vote' !== block.accessory.action_id
-      || !block.accessory.hasOwnProperty('value')
-      || !block.hasOwnProperty('text')
-      || !block.text.hasOwnProperty('text')
+      || !Object.hasOwn(block.accessory, 'value')
+      || !Object.hasOwn(block, 'text')
+      || !Object.hasOwn(block.text, 'text')
     ) {
       continue;
     }
@@ -1797,8 +1793,8 @@ async function usersVotes(body, client, context, value) {
       poll = {};
       for (const b of blocks) {
         if (
-          b.hasOwnProperty('accessory')
-          && b.accessory.hasOwnProperty('value')
+          Object.hasOwn(b, 'accessory')
+          && Object.hasOwn(b.accessory, 'value')
         ) {
           const val = JSON.parse(b.accessory.value);
           poll[val.id] = val.voters ? val.voters : [];
@@ -1820,8 +1816,8 @@ async function usersVotes(body, client, context, value) {
 
   for (const block of blocks) {
     if (
-      block.hasOwnProperty('accessory')
-      && block.accessory.hasOwnProperty('value')
+      Object.hasOwn(block, 'accessory')
+      && Object.hasOwn(block.accessory, 'value')
     ) {
       const value = JSON.parse(block.accessory.value);
       const voters = poll ? (poll[value.id] || []) : [];
@@ -1905,7 +1901,7 @@ async function revealOrHideVotes(body, context, value) {
     return;
   }
 
-  if (!value.hasOwnProperty('revealed')) {
+  if (!Object.hasOwn(value, 'revealed')) {
     console.log('Missing `revealed` information on poll');
     await app.client.chat.postEphemeral({
       token: context.botToken,
@@ -1922,7 +1918,7 @@ async function revealOrHideVotes(body, context, value) {
   let channel = body.channel.id;
   let blocks = message.blocks;
 
-  if (!mutexes.hasOwnProperty(`${message.team}/${channel}/${message.ts}`)) {
+  if (!Object.hasOwn(mutexes, `${message.team}/${channel}/${message.ts}`)) {
     mutexes[`${message.team}/${channel}/${message.ts}`] = new Mutex();
   }
 
@@ -1953,8 +1949,8 @@ async function revealOrHideVotes(body, context, value) {
         poll = {};
         for (const b of blocks) {
           if (
-            b.hasOwnProperty('accessory')
-            && b.accessory.hasOwnProperty('value')
+            Object.hasOwn(b, 'accessory')
+            && Object.hasOwn(b.accessory, 'value')
           ) {
             const val = JSON.parse(b.accessory.value);
             poll[val.id] = val.voters ? val.voters : [];
@@ -1995,8 +1991,8 @@ async function revealOrHideVotes(body, context, value) {
       for (const i in blocks) {
         let b = blocks[i];
         if (
-          b.hasOwnProperty('accessory')
-          && b.accessory.hasOwnProperty('value')
+          Object.hasOwn(b, 'accessory')
+          && Object.hasOwn(b.accessory, 'value')
         ) {
           let val = JSON.parse(b.accessory.value);
           val.hidden = isHidden;
@@ -2024,7 +2020,7 @@ async function revealOrHideVotes(body, context, value) {
 
           blocks[i].accessory.value = JSON.stringify(val);
           const nextI = ''+(parseInt(i)+1);
-          if (blocks[nextI].hasOwnProperty('elements')) {
+          if (Object.hasOwn(blocks[nextI], 'elements')) {
             blocks[nextI].elements[0].text = newVoters;
           }
         }
@@ -2150,7 +2146,7 @@ async function closePoll(body, client, context, value) {
   const channel = body.channel.id;
   const blocks = message.blocks;
 
-  if (!mutexes.hasOwnProperty(`${message.team}/${channel}/${message.ts}`)) {
+  if (!Object.hasOwn(mutexes, `${message.team}/${channel}/${message.ts}`)) {
     mutexes[`${message.team}/${channel}/${message.ts}`] = new Mutex();
   }
 
@@ -2193,8 +2189,8 @@ async function closePoll(body, client, context, value) {
           const block = blocks[i];
 
           if (
-            block.hasOwnProperty('accessory')
-            && block.accessory.hasOwnProperty('value')
+            Object.hasOwn(block, 'accessory')
+            && Object.hasOwn(block.accessory, 'value')
           ) {
             const value = JSON.parse(block.accessory.value);
 
@@ -2208,8 +2204,8 @@ async function closePoll(body, client, context, value) {
           const block = blocks[i];
 
           if (
-            block.hasOwnProperty('accessory')
-            && block.accessory.hasOwnProperty('value')
+            Object.hasOwn(block, 'accessory')
+            && Object.hasOwn(block.accessory, 'value')
           ) {
             const value = JSON.parse(block.accessory.value);
 
@@ -2332,14 +2328,14 @@ async function getInfos(infos, blocks, pollInfos) {
 
   for (const block of blocks) {
     if (
-      block.hasOwnProperty('accessory')
-      && block.accessory.hasOwnProperty('value')
+      Object.hasOwn(block, 'accessory')
+      && Object.hasOwn(block.accessory, 'value')
     ) {
       const value = JSON.parse(block.accessory.value);
 
       if (multi) {
         for (const i of infos) {
-          if (result[i] === null && value.hasOwnProperty(i)) {
+          if (result[i] === null && Object.hasOwn(value, i)) {
             result[i] = value[i];
           }
         }
@@ -2348,7 +2344,7 @@ async function getInfos(infos, blocks, pollInfos) {
           break;
         }
       } else {
-        if (value.hasOwnProperty(infos)) {
+        if (Object.hasOwn(value, infos)) {
           result = value[infos];
           break;
         }

@@ -59,11 +59,10 @@ class Migrations {
     const tableChannel = {};
     let newCount = 0;
     for (const res of results) {
-      const key = `${res.channel}|${res.ts}`;
-      if (!table.hasOwnProperty(res.channel)) {
+      if (!Object.hasOwn(table, res.channel)) {
         table[res.channel] = {};
       }
-      if (!table[res.channel].hasOwnProperty(res.ts)) {
+      if (!Object.hasOwn(table[res.channel], res.ts)) {
         table[res.channel][res.ts] = { teams: [] };
         ++newCount;
       }
@@ -71,7 +70,7 @@ class Migrations {
       table[res.channel][res.ts].teams.push(res.team);
       const votes = table[res.channel][res.ts];
       for (const i of Object.keys(res.votes)) {
-        if (!votes.hasOwnProperty(i)) {
+        if (!Object.hasOwn(votes, i)) {
           votes[i] = [];
         }
 
@@ -83,10 +82,10 @@ class Migrations {
       }
       table[res.channel][res.ts] = votes;
 
-      if (!tableChannel.hasOwnProperty(res.ts)) {
+      if (!Object.hasOwn(tableChannel, res.ts)) {
         tableChannel[res.ts] = {};
       }
-      if (!tableChannel[res.ts].hasOwnProperty(res.team)) {
+      if (!Object.hasOwn(tableChannel[res.ts], res.team)) {
         tableChannel[res.ts][res.team] = [];
       }
       tableChannel[res.ts][res.team].push(res.channel);
@@ -144,8 +143,8 @@ class Migrations {
     let errors = [];
     for (const res of results) {
       if (
-        tableChannel.hasOwnProperty(res.ts)
-        && tableChannel[res.ts].hasOwnProperty(res.team)
+        Object.hasOwn(tableChannel, res.ts)
+        && Object.hasOwn(tableChannel[res.ts], res.team)
       ) {
         const channel = tableChannel[res.ts][res.team];
         data.push({
@@ -176,7 +175,7 @@ class Migrations {
 
     console.log('Migrate hidden');
 
-    cursor = await this._hidden.updateMany({}, { $unset: { team: '' } });
+    await this._hidden.updateMany({}, { $unset: { team: '' } });
 
     console.log('updated database version: 1');
   }
