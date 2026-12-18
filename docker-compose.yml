@@ -1,0 +1,36 @@
+services:
+  openpoll:
+    build: .
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      MONGO_URL: mongodb://mongo:27017
+      MONGO_DB_NAME: ${MONGO_DB_NAME:-open_poll}
+      SLACK_COMMAND: ${SLACK_COMMAND:-openpoll}
+      SLACK_CLIENT_ID: ${SLACK_CLIENT_ID}
+      SLACK_CLIENT_SECRET: ${SLACK_CLIENT_SECRET}
+      SLACK_SIGNING_SECRET: ${SLACK_SIGNING_SECRET}
+      SLACK_STATE_SECRET: ${SLACK_STATE_SECRET}
+      OAUTH_SUCCESS_URL: ${OAUTH_SUCCESS_URL}
+      OAUTH_FAILURE_URL: ${OAUTH_FAILURE_URL}
+      SCHEDULED_POLLS: ${SCHEDULED_POLLS:-[]}
+      SCHEDULED_POLLS_RUN_NOW: ${SCHEDULED_POLLS_RUN_NOW:-}
+    expose:
+      - "5000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  mongo:
+    image: mongo:6.0
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mongo-data:

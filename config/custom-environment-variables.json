@@ -1,0 +1,18 @@
+{
+  "port": "PORT",
+  "command": "SLACK_COMMAND",
+  "help_link": "HELP_LINK",
+  "client_id": "SLACK_CLIENT_ID",
+  "client_secret": "SLACK_CLIENT_SECRET",
+  "signing_secret": "SLACK_SIGNING_SECRET",
+  "state_secret": "SLACK_STATE_SECRET",
+  "oauth_success": "OAUTH_SUCCESS_URL",
+  "oauth_failure": "OAUTH_FAILURE_URL",
+  "support_url": "SUPPORT_URL",
+  "mongo_url": "MONGO_URL",
+  "mongo_db_name": "MONGO_DB_NAME",
+  "scheduled_polls": {
+    "__name": "SCHEDULED_POLLS",
+    "__format": "json"
+  }
+}
